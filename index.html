@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional & Interactive Website</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Font (Playfair Display for headings, Inter for body - for professional aesthetic) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+    <style>
+        /* Custom Tailwind Configuration */
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        heading: ['Playfair Display', 'serif'], /* Updated to Playfair Display for professional look */
+                    },
+                    colors: {
+                        'dark-bg': '#0D1117',
+                        'dark-card': '#161B22',
+                        'accent-indigo': '#6366F1', /* Blue/Indigo */
+                        'accent-gold': '#FACC15', /* Gold */
+                    }
+                }
+            }
+        }
+
+        /* --- GLOBAL & ANIMATION CSS --- */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0D1117;
+            overflow-x: hidden; /* Prevent horizontal scroll on transitions */
+        }
+
+        .page {
+            /* Full viewport size for each 'page' */
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+            transition: opacity 0.7s ease-in-out, transform 0.7s ease-in-out;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+        }
+
+        .page.hidden {
+            opacity: 0;
+            pointer-events: none; /* Disable interaction when hidden */
+            transform: translateY(20px);
+        }
+
+        .page.active {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+            position: relative; /* Bring active page into flow */
+        }
+
+        /* Interactive Button Styling */
+        .interactive-btn {
+            @apply px-8 py-3 my-4 rounded-xl shadow-lg font-heading text-lg tracking-wider transition-all duration-300 ease-in-out transform hover:scale-[1.02] active:scale-[0.98] border-2;
+            cursor: pointer;
+        }
+
+        /* Primary Button Style (Indigo) */
+        .btn-primary {
+            @apply bg-accent-indigo text-white border-accent-indigo hover:bg-indigo-500 hover:border-indigo-500 shadow-indigo-500/50;
+        }
+
+        /* Secondary Button Style (Dark/Gold Accent) */
+        .btn-secondary {
+            @apply bg-dark-card text-accent-gold border-accent-gold hover:bg-accent-gold hover:text-dark-bg shadow-lg shadow-gray-700/30;
+        }
+        
+        /* Unique KYA RE Button Style: Increased size and margin-top */
+        .btn-kyare-unique {
+            @apply bg-accent-gold text-dark-bg text-3xl md:text-4xl px-20 py-6 mt-32 hidden rounded-3xl shadow-2xl transition-all duration-300 transform hover:scale-[1.05] active:scale-[0.98] font-black tracking-widest animate-pulse border-4 border-accent-gold font-heading;
+            /* Enhanced gold glow */
+            box-shadow: 0 0 50px rgba(250, 202, 21, 0.8), 0 0 20px rgba(250, 202, 21, 0.4);
+        }
+        
+        /* Floating Animation for KUCH NAHI button */
+        @keyframes floating {
+            0% { transform: translateY(0px) scale(1.0); }
+            50% { transform: translateY(-8px) scale(1.01); }
+            100% { transform: translateY(0px) scale(1.0); }
+        }
+        .btn-floating {
+            animation: floating 3s ease-in-out infinite;
+        }
+
+        /* Flickering light effect for Page 1 */
+        @keyframes flicker {
+            0%, 100% { opacity: 0.8; }
+            5% { opacity: 0.7; }
+            10% { opacity: 0.9; }
+            15% { opacity: 0.75; }
+            20% { opacity: 0.95; }
+            25% { opacity: 0.85; }
+            30% { opacity: 1; }
+            60% { opacity: 0.8; }
+        }
+        .flicker-spotlight {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            /* Radial gradient simulating a cone of light from top-left (to "touch" the header) */
+            background: radial-gradient(circle at 10% 10%, rgba(250, 202, 21, 0.15) 0%, rgba(0, 0, 0, 0) 40%);
+            animation: flicker 4s infinite alternate;
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        /* Animation for Film Elements (Rain) on Page 5 */
+        @keyframes rain {
+            0% { transform: translateY(-100vh) translateX(0) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.7; }
+            100% { transform: translateY(100vh) translateX(50vw) rotate(180deg); opacity: 0.1; }
+        }
+        .rain-element {
+            position: absolute;
+            width: 60px; /* Increased size for visibility */
+            height: 60px; /* Increased size for visibility */
+            opacity: 0.15; /* Base opacity increased */
+            animation-name: rain;
+            animation-timing-function: linear;
+            animation-iteration-count: infinite;
+            z-index: 5; /* Ensure visibility over background */
+            fill: currentColor; 
+        }
+        /* Set different delays and speeds for a scattered 'rain' effect */
+        .rain-element:nth-child(1) { left: 10%; animation-duration: 9s; animation-delay: 0s; color: #6366F1; } /* Tripod */
+        .rain-element:nth-child(2) { left: 25%; animation-duration: 12s; animation-delay: 2s; color: #FACC15; } /* Clapboard */
+        .rain-element:nth-child(3) { left: 40%; animation-duration: 8s; animation-delay: 4s; color: #6366F1; } /* Camera */
+        .rain-element:nth-child(4) { left: 55%; animation-duration: 15s; animation-delay: 6s; color: #FACC15; } /* Reel */
+        .rain-element:nth-child(5) { left: 70%; animation-duration: 10s; animation-delay: 8s; color: #6366F1; } /* Tripod */
+        .rain-element:nth-child(6) { left: 85%; animation-duration: 11s; animation-delay: 10s; color: #FACC15; } /* Clapboard */
+
+
+        /* Card container style */
+        .content-card {
+            @apply bg-dark-card p-8 md:p-12 rounded-2xl shadow-2xl border-t-4 border-accent-indigo max-w-2xl w-full mx-4 transition-all duration-500 ease-in-out;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Custom animation for the landing page title */
+        @keyframes fadeInScale {
+            from { opacity: 0; transform: scale(0.95) translateY(20px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .landing-title {
+            animation: fadeInScale 1s ease-out 0.2s forwards;
+            position: relative; /* Ensure title is above the spotlight */
+            z-index: 10;
+        }
+        .landing-cta {
+            animation: fadeInScale 1s ease-out 0.8s forwards;
+        }
+
+        /* Animation for playful messages (TRY AGAIN) */
+        .message-bounce {
+            animation: bounceIn 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+        }
+        @keyframes bounceIn {
+            0% { opacity: 0; transform: scale(0.3); }
+            50% { opacity: 1; transform: scale(1.1); }
+            70% { transform: scale(0.9); }
+            100% { transform: scale(1); }
+        }
+
+    </style>
+</head>
+<body class="bg-dark-bg min-h-screen text-white font-sans">
+
+    <!-- Header (Now visible by default, JS will hide it on pages > 5) -->
+    <header id="main-header" class="fixed top-0 left-0 right-0 z-50 bg-dark-bg/80 backdrop-blur-sm shadow-xl border-b border-gray-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center h-16">
+            <!-- Professional font applied to header title (Playfair Display) -->
+            <div class="text-2xl font-black text-accent-gold tracking-widest font-heading">
+                SANGITA BERA
+            </div>
+            <nav class="hidden md:flex space-x-6 text-sm">
+                <span class="text-accent-indigo hover:text-white transition-colors cursor-default">HOME</span>
+                <span class="text-gray-400 hover:text-white transition-colors cursor-default">WORK</span>
+                <span class="text-gray-400 hover:text-white transition-colors cursor-default">GALLERY</span>
+                <span class="text-gray-400 hover:text-white transition-colors cursor-default">CONTACT</span>
+            </nav>
+        </div>
+    </header>
+
+    <div id="app" class="relative">
+
+        <!-- PAGE 1: LANDING PAGE -->
+        <section id="page-1" class="page active relative overflow-hidden">
+            <div class="absolute inset-0 bg-gradient-to-br from-gray-900 to-dark-bg opacity-70"></div>
+            <!-- Flickering Spotlight Overlay -->
+            <div class="flicker-spotlight"></div>
+            <div class="z-10 text-center">
+                <h1 class="landing-title text-5xl md:text-7xl lg:text-8xl font-black font-heading text-white opacity-0 transform -translate-y-4 tracking-tight leading-tight">
+                    WELCOME.
+                </h1>
+                <p class="landing-title text-xl md:text-3xl mt-4 text-gray-400 opacity-0 transform -translate-y-4">
+                    A professional portfolio of thoughts.
+                </p>
+                <button onclick="goToPage(2)" class="landing-cta interactive-btn btn-primary mt-12 opacity-0 transform -translate-y-4">
+                    START THE EXPERIENCE
+                    <span class="ml-2">&#x2192;</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- PAGE 2: CHOICE PAGE -->
+        <section id="page-2" class="page hidden">
+            <div class="content-card text-center transition-all duration-500">
+                <h2 class="text-3xl md:text-4xl font-heading text-accent-gold mb-8">What shall we explore?</h2>
+                <div class="flex flex-col md:flex-row space-y-6 md:space-y-0 md:space-x-8 justify-center">
+                    <!-- Increased size of Good/Bad buttons -->
+                    <button id="btn-good" onclick="handleChoice('good')" class="interactive-btn btn-secondary border-b-4 border-accent-indigo text-xl px-10 py-4">
+                        GOOD THINGS
+                    </button>
+                    <button id="btn-bad" onclick="handleChoice('bad')" class="interactive-btn btn-secondary border-b-4 border-accent-indigo text-xl px-10 py-4">
+                        BAD THINGS
+                    </button>
+                </div>
+                <!-- KYA RE? BUTTON (Increased size and margin-top) -->
+                <button id="btn-kyare" onclick="goToPage(5)" class="btn-kyare-unique">
+                    KYA RE?
+                </button>
+            </div>
+        </section>
+
+        <!-- PAGE 3: GOOD THINGS MESSAGE -->
+        <section id="page-3" class="page hidden">
+            <div class="content-card text-center">
+                <h2 class="text-5xl md:text-6xl font-heading text-accent-gold mb-10 message-bounce">
+                    TRY AGAIN!
+                </h2>
+                <button onclick="goBackToChoice('good')" class="interactive-btn btn-secondary">
+                    &#x2190; BACK
+                </button>
+            </div>
+        </section>
+
+        <!-- PAGE 4: BAD THINGS MESSAGE -->
+        <section id="page-4" class="page hidden">
+            <div class="content-card text-center">
+                <h2 class="text-5xl md:text-6xl font-heading text-accent-gold mb-10 message-bounce">
+                    TRY AGAIN!
+                </h2>
+                <button onclick="goBackToChoice('bad')" class="interactive-btn btn-secondary">
+                    &#x2190; BACK
+                </button>
+            </div>
+        </section>
+
+        <!-- PAGE 5: KYA RE? PAGE (Film Elements Rain Animation) -->
+        <section id="page-5" class="page hidden relative overflow-hidden">
+             <!-- Film Elements SVGs for 'Rain' Animation (Visible/Raining) -->
+            <div class="absolute inset-0 pointer-events-none">
+                <!-- Tripod Icon -->
+                <svg class="rain-element" style="left: 10%; animation-duration: 9s; animation-delay: 0s;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v4a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V3"/><path d="m12 9 4 12"/><path d="m12 9-4 12"/><path d="M22 21H2"/></svg>
+                <!-- Clapboard Icon -->
+                <svg class="rain-element" style="left: 25%; animation-duration: 12s; animation-delay: 2s;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z"/><path d="M14.5 14.5 16 16"/><path d="m7.9 7.9 6.2 6.2"/><path d="m13 19-3.5-3.5"/><path d="m15 5-3.5 3.5"/><path d="m5 15 3.5-3.5"/></svg>
+                <!-- Camera Icon -->
+                <svg class="rain-element" style="left: 40%; animation-duration: 8s; animation-delay: 4s;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5l3 3"/><path d="M20 7h-4"/><path d="M22 7.5V17a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7.5A2.5 2.5 0 0 1 4.5 5h15A2.5 2.5 0 0 1 22 7.5Z"/><path d="M9 14.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M16 12h2"/></svg>
+                 <!-- Film Reel Icon (used as a variation) -->
+                <svg class="rain-element" style="left: 55%; animation-duration: 15s; animation-delay: 6s;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13.5a1.5 1.5 0 0 0-3 0V15H9v-1.5a1.5 1.5 0 0 0-3 0V15a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a2 2 0 0 0-2-2h-1.5Z"/><path d="M8 12V3a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v9"/></svg>
+                <!-- Tripod Icon 2 -->
+                <svg class="rain-element" style="left: 70%; animation-duration: 10s; animation-delay: 8s;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v4a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V3"/><path d="m12 9 4 12"/><path d="m12 9-4 12"/><path d="M22 21H2"/></svg>
+                <!-- Clapboard Icon 2 -->
+                <svg class="rain-element" style="left: 85%; animation-duration: 11s; animation-delay: 10s;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z"/><path d="M14.5 14.5 16 16"/><path d="m7.9 7.9 6.2 6.2"/><path d="m13 19-3.5-3.5"/><path d="m15 5-3.5 3.5"/><path d="m5 15 3.5-3.5"/></svg>
+            </div>
+
+            <div class="content-card text-center z-10">
+                <h2 class="text-6xl md:text-8xl font-black font-heading text-accent-gold mb-12 transform scale-105">
+                    KYA RE?
+                </h2>
+                <!-- Floating animation applied -->
+                <button onclick="goToPage(6)" class="interactive-btn btn-primary text-2xl px-12 py-4 btn-floating">
+                    KUCH NAHI
+                </button>
+            </div>
+        </section>
+
+        <!-- PAGE 6: NARRATIVE 1 (Left Alignment) -->
+        <section id="page-6" class="page hidden">
+            <div class="content-card text-left text-lg space-y-6">
+                <p class="font-sans text-base md:text-lg">So what should I say, Sangita?</p>
+                <p class="font-sans text-base md:text-lg">First of all, I am writing all this through voice typing in Marathi in my mother tongue. And later I will translate it into English.</p>
+                <p class="font-sans text-base md:text-lg">So, what can I say about you? It's hard to balance creativity and efforts. Few months ago, I had already said that I learn something from you. And that's true.</p>
+                <p class="font-sans text-base md:text-lg">You are really creative and have many skills, and even some that I might not even know. You are always trying something new.</p>
+                <div class="flex justify-between mt-8 w-full max-w-xs mx-auto">
+                    <!-- Back button goes to KYA RE? Page (5) -->
+                    <button onclick="goToPage(5)" class="interactive-btn btn-secondary text-base py-2">
+                        &#x2190; Back
+                    </button>
+                    <button onclick="goToPage(7)" class="interactive-btn btn-primary text-base py-2">
+                        NEXT &#x2192;
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 7: NARRATIVE 2 (Left Alignment) -->
+        <section id="page-7" class="page hidden">
+            <div class="content-card text-left text-lg space-y-6">
+                <p class="font-sans text-base md:text-lg">In your first short film, you casted a random person from college canteen and just in third short film, casted actor from industry.</p>
+                <p class="font-sans text-base md:text-lg">(Your graph is really going upwards)</p>
+                <p class="font-sans text-base md:text-lg">~ just joking 🙃</p>
+                <div class="flex justify-between mt-8 w-full max-w-xs mx-auto">
+                    <!-- Back button goes to Page 6 -->
+                    <button onclick="goToPage(6)" class="interactive-btn btn-secondary text-base py-2">
+                        &#x2190; Back
+                    </button>
+                    <button onclick="goToPage(8)" class="interactive-btn btn-primary text-base py-2">
+                        NEXT &#x2192;
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 8: NARRATIVE 3 (Left Alignment) -->
+        <section id="page-8" class="page hidden">
+            <div class="content-card text-left text-lg space-y-6">
+                <p class="font-sans text-base md:text-lg">This is not a joke by the way!</p>
+                <p class="font-sans text-base md:text-lg">It really feels like your graph is only going upwards. Really you are getting smarter day by day.</p>
+                <p class="font-sans text-base md:text-lg">Keep working in this way. Go achieve great success. Make big name for yourself, and ALSO take us along with you on that journey.</p>
+                <div class="flex justify-between mt-8 w-full max-w-xs mx-auto">
+                    <!-- Back button goes to Page 7 -->
+                    <button onclick="goToPage(7)" class="interactive-btn btn-secondary text-base py-2">
+                        &#x2190; Back
+                    </button>
+                    <button onclick="goToPage(9)" class="interactive-btn btn-primary text-base py-2">
+                        NEXT &#x2192;
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 9: NARRATIVE 4 (Left Alignment) -->
+        <section id="page-9" class="page hidden">
+            <div class="content-card text-left text-lg space-y-6">
+                <p class="font-sans text-base md:text-lg">Travelling one place to another, staying far from your family for many days, putting so much effort, doing countless things some I might not even be aware of. What I really mean to say is that, as a girl, the amount of hard work you put in is something you should truly be proud of.</p>
+                <p class="font-sans text-base md:text-lg">There's no point in thinking about others, everyone believes they're right in their own place.</p>
+                <p class="font-sans text-base md:text-lg">I could say much more, but I'll write it all down on a proper application someday. 😉</p>
+                <div class="flex justify-between mt-8 w-full max-w-xs mx-auto">
+                    <!-- Back button goes to Page 8 -->
+                    <button onclick="goToPage(8)" class="interactive-btn btn-secondary text-base py-2">
+                        &#x2190; Back
+                    </button>
+                    <button onclick="goToPage(10)" class="interactive-btn btn-primary text-base py-2">
+                        OK
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 10: FINAL PAGE (Added Slogan and Back to Start button) -->
+        <section id="page-10" class="page hidden">
+            <div class="content-card text-center border-t-4 border-accent-gold">
+                <!-- Original message -->
+                <p class="text-xl md:text-2xl font-semibold text-gray-300 mb-2">
+                    If you need any help at any time, just contact. Support is always ready for you and your work.
+                </p>
+                <!-- New Slogan Added -->
+                <p class="text-lg font-bold text-accent-gold mt-2 mb-6 tracking-wider font-heading">
+                    Jai Hind, Jai Maharashtra
+                </p>
+
+                <h3 class="text-2xl font-heading text-accent-indigo mt-10">
+                    Your sincerely,
+                </h3>
+                <h4 class="text-3xl font-heading text-accent-gold">
+                    Mayur Desale
+                </h4>
+                
+                <div class="flex justify-center space-x-4 mt-10">
+                    <!-- Back to Start Button added -->
+                    <button onclick="goToPage(1)" class="interactive-btn btn-primary px-10 py-4 text-xl">
+                        &#x21BB; Back to Start
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        // --- JAVASCRIPT LOGIC ---
+
+        // State variables
+        let currentPage = 1;
+        let goodVisited = false;
+        let badVisited = false;
+        let isTransitioning = false; // Flag to prevent rapid clicks
+
+        const pageCount = 10;
+
+        /**
+         * Hides all pages and sets the target page to active.
+         * @param {number} targetPage The page number to navigate to.
+         */
+        function goToPage(targetPage) {
+            if (isTransitioning || targetPage === currentPage) return;
+
+            // Set transition lock
+            isTransitioning = true;
+            
+            const currentEl = document.getElementById(`page-${currentPage}`);
+            const targetEl = document.getElementById(`page-${targetPage}`);
+            const headerEl = document.getElementById('main-header');
+
+
+            // 1. Hide current page (opacity fade and slight Y-translate)
+            if (currentEl) {
+                currentEl.classList.remove('active');
+                currentEl.classList.add('hidden');
+            }
+
+            // 2. Update page tracker
+            currentPage = targetPage;
+
+            // 3. Manage Header Visibility (Show header for pages 1-5, HIDE for > 5)
+            if (targetPage <= 5) {
+                headerEl.classList.remove('hidden');
+            } else {
+                headerEl.classList.add('hidden');
+            }
+
+            // 4. Show target page after a short delay to allow for the hide transition
+            setTimeout(() => {
+                if (targetEl) {
+                    // Pre-emptively apply hidden state to ensure proper transition start
+                    targetEl.classList.remove('hidden');
+
+                    // Force reflow/repaint to ensure the CSS transition is triggered from the 'hidden' state
+                    void targetEl.offsetWidth;
+
+                    // Then apply active state
+                    targetEl.classList.add('active');
+                }
+
+                // Check for 'KYA RE?' button logic after landing on Page 2
+                if (targetPage === 2) {
+                    checkKyareButton();
+                }
+                
+                // If navigating back to the start page (page 1), reset state
+                if (targetPage === 1) {
+                    goodVisited = false;
+                    badVisited = false;
+                }
+
+                // Release transition lock after the CSS transition duration (700ms)
+                setTimeout(() => {
+                    isTransitioning = false;
+                }, 700);
+
+            }, 10); // Minimal delay before showing the next page
+        }
+
+        /**
+         * Handles the click on 'GOOD THINGS' or 'BAD THINGS'.
+         * @param {string} choice 'good' or 'bad'.
+         */
+        function handleChoice(choice) {
+            if (choice === 'good') {
+                goToPage(3);
+            } else if (choice === 'bad') {
+                goToPage(4);
+            }
+        }
+
+        /**
+         * Handles the 'BACK' button click from the Good/Bad pages.
+         * @param {string} choice 'good' or 'bad'.
+         */
+        function goBackToChoice(choice) {
+            if (choice === 'good') {
+                goodVisited = true;
+            } else if (choice === 'bad') {
+                badVisited = true;
+            }
+            goToPage(2);
+        }
+
+        /**
+         * Checks if both 'good' and 'bad' paths have been visited and shows the 'KYA RE?' button if true.
+         */
+        function checkKyareButton() {
+            const kyareButton = document.getElementById('btn-kyare');
+            if (goodVisited && badVisited) {
+                kyareButton.classList.remove('hidden');
+            } else {
+                kyareButton.classList.add('hidden');
+            }
+        }
+
+        // Initialize the app on load
+        window.onload = function() {
+            // Ensure the first page is active and all others are hidden on load
+            document.getElementById('page-1').classList.add('active');
+            // Show header on load (for page 1)
+            document.getElementById('main-header').classList.remove('hidden');
+            
+            for (let i = 2; i <= pageCount; i++) {
+                document.getElementById(`page-${i}`).classList.add('hidden');
+            }
+            checkKyareButton(); // Initial check (will hide it)
+        };
+    </script>
+</body>
+</html>
